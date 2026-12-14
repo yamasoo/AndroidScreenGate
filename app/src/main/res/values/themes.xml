@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ScreenGate" parent="Theme.AppCompat.DayNight.DarkActionBar">
+        <item name="colorPrimary">#5B6CFF</item>
+        <item name="colorPrimaryDark">#3A47C9</item>
+        <item name="colorAccent">#FF8A65</item>
+    </style>
+</resources>
