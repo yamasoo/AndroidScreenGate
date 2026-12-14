@@ -4,7 +4,10 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.content.Intent
+import android.app.AlertDialog
 import android.content.pm.PackageManager
+import android.text.InputType
+import android.widget.EditText
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -74,6 +77,25 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
+        // ── 計時 ──
+        body.add(section("使用時間計時"))
+        body.add(text("間隔模式只計算螢幕亮著的時間。螢幕關閉超過下面設定的分鐘數，就會歸零。", 13f, dim = true))
+        body.add(button("閒置歸零：${Store.idleResetMin(this)} 分鐘（點擊修改）") {
+            val input = EditText(this@MainActivity).apply {
+                setText(Store.idleResetMin(this@MainActivity).toString())
+                inputType = InputType.TYPE_CLASS_NUMBER
+            }
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle("螢幕關閉多久後歸零（分鐘，1–120）")
+                .setView(input)
+                .setPositiveButton("儲存") { _, _ ->
+                    input.text.toString().toIntOrNull()?.let { Store.setIdleResetMin(this@MainActivity, it) }
+                    refresh()
+                }
+                .setNegativeButton("取消", null)
+                .show()
+        }, top = dp(6))
+
         // ── 規則 ──
         body.add(section("規則"))
         val rules = Store.loadRules(this)
@@ -94,12 +116,12 @@ class MainActivity : AppCompatActivity() {
             }, ViewGroup.LayoutParams.WRAP_CONTENT)
             c.add(top)
             c.add(text(r.describe(), 13f, dim = true), top = dp(4))
-            val next = if (r.enabled && global) Scheduler.nextTrigger(r, System.currentTimeMillis()) else null
+            val next = if (r.enabled && global && r.mode == Rule.MODE_DAILY) Scheduler.nextTrigger(r, System.currentTimeMillis()) else null
             val nextText = when {
                 !global -> "總開關關閉中"
                 !r.enabled -> "未啟用"
-                next == null -> "沒有可排的時間"
-                r.mode == Rule.MODE_INTERVAL -> "下次約：${fmt.format(Date(next))}（從現在起算）"
+                r.mode == Rule.MODE_DAILY && next == null -> "沒有可排的時間"
+                r.mode == Rule.MODE_INTERVAL -> "使用時間 ${Usage.acc(this, r.id) / 60_000} / ${r.intervalMin} 分鐘"
                 else -> "下次：${fmt.format(Date(next))}"
             }
             c.add(text(nextText, 13f, dim = true))
@@ -121,7 +143,7 @@ class MainActivity : AppCompatActivity() {
 
         body.add(section("小提醒"))
         body.add(text(
-            "• 間隔模式在你儲存或開關規則時重新起算。\n" +
+            "• 間隔模式計的是螢幕亮著的時間，所以會有一個常駐的計時通知。\n" +
             "• 部分手機（小米、OPPO、vivo、三星）要另外允許「自動啟動」或把本 App 設成「不限制」，不然背景排程可能被系統砍掉。\n" +
             "• 遮擋畫面期間通知列仍可下拉；「不能提前關閉」模式下也一樣，萬一卡住可從系統設定強制停止。",
             13f, dim = true

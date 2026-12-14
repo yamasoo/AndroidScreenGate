@@ -37,16 +37,19 @@ class OverlayService : Service() {
         if (rule == null) { finish(); return START_NOT_STICKY }
 
         controller = OverlayController(this, rule, preview) { finish() }.also { it.show() }
+        active = controller?.isShowing == true
         return START_NOT_STICKY
     }
 
     private fun finish() {
+        active = false
         controller = null
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
     override fun onDestroy() {
+        active = false
         controller?.removeNow()
         controller = null
         super.onDestroy()
@@ -75,6 +78,7 @@ class OverlayService : Service() {
     }
 
     companion object {
+        @Volatile var active = false
         private const val CHANNEL = "overlay"
         private const val NOTIF_ID = 42
         private const val ACTION_STOP = "com.screengate.STOP"

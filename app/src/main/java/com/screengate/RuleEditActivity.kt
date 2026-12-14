@@ -194,8 +194,8 @@ class RuleEditActivity : AppCompatActivity() {
                 AlertDialog.Builder(this)
                     .setMessage("確定刪除「${rule.name}」？")
                     .setPositiveButton("刪除") { _, _ ->
-                        Scheduler.cancel(this, rule.id)
                         Store.delete(this, rule.id)
+                        Scheduler.cancel(this, rule.id)
                         finish()
                     }
                     .setNegativeButton("取消", null)

@@ -11,7 +11,7 @@ ScreenGate is an Android app that covers your screen, or just part of it, with i
 ## Features
 
 **When**
-- **Interval mode**: for example, cover the screen for 5 minutes every 25 minutes. You can limit it to an active window (09:00–23:00, including windows that cross midnight).
+- **Interval mode**: after 25 minutes of screen-on time, cover the screen for 5 minutes. Idle for 10 minutes or more (adjustable on the main screen) resets the count. You can limit it to an active window (09:00–23:00, including windows that cross midnight).
 - **Daily mode**: set several times per day and pick the weekdays.
 - Schedules are restored automatically after a reboot, an app update, or a time or time-zone change.
 
@@ -123,4 +123,4 @@ app/src/main/java/com/screengate/
 
 - Overlay windows sit below the status bar, so the notification shade can always be pulled down. This is an Android restriction, and it also works as a safety exit.
 - If strict mode ever gets stuck, go to Settings → Apps → ScreenGate → Force stop.
-- In interval mode, the timer restarts whenever you save a rule or toggle it.
+- Interval mode counts screen-on time, so a persistent timer notification is shown.

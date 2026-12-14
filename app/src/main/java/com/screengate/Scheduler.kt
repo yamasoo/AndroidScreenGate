@@ -13,12 +13,20 @@ object Scheduler {
     private const val ACTION_FIRE = "com.screengate.FIRE"
     private const val EXTRA_RULE = "rule_id"
 
-    fun scheduleAll(c: Context) = Store.loadRules(c).forEach { schedule(c, it) }
+    fun scheduleAll(c: Context) {
+        Store.loadRules(c).forEach { schedule(c, it) }
+        MonitorService.refresh(c)
+    }
 
     fun schedule(c: Context, r: Rule, from: Long = System.currentTimeMillis()) {
         val am = c.getSystemService(AlarmManager::class.java)
         val pi = pending(c, r.id)
         am.cancel(pi)
+        // 間隔模式改用使用時間計時，由 MonitorService 處理
+        if (r.mode == Rule.MODE_INTERVAL) {
+            MonitorService.refresh(c)
+            return
+        }
         if (!Store.isGlobalEnabled(c) || !r.enabled) return
         val t = nextTrigger(r, from) ?: return
         if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
@@ -28,7 +36,10 @@ object Scheduler {
         }
     }
 
-    fun cancel(c: Context, id: String) = c.getSystemService(AlarmManager::class.java).cancel(pending(c, id))
+    fun cancel(c: Context, id: String) {
+        c.getSystemService(AlarmManager::class.java).cancel(pending(c, id))
+        MonitorService.refresh(c)
+    }
 
     private fun pending(c: Context, id: String): PendingIntent = PendingIntent.getBroadcast(
         c, id.hashCode(),
@@ -89,6 +100,7 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         val id = Scheduler.ruleIdFrom(i) ?: return
         val rule = Store.getRule(c, id) ?: return
+        if (rule.mode == Rule.MODE_INTERVAL) return   // 間隔模式改由 MonitorService 計時
         val now = System.currentTimeMillis()
         // 間隔模式從「這次休息結束」開始算下一次
         val from = if (rule.mode == Rule.MODE_INTERVAL) now + rule.durationSec * 1000L else now

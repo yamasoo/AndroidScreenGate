@@ -80,6 +80,7 @@ fun Context.slider(label: String, value: Int, min: Int, max: Int, suffix: String
         this.min = min
         this.max = max
         progress = value
+        setOnTouchListener { v, _ -> v.parent.requestDisallowInterceptTouchEvent(true); false }
         setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) { t.text = "$label：$p$suffix" }
             override fun onStartTrackingTouch(s: SeekBar?) {}

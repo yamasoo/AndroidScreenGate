@@ -62,7 +62,7 @@ class Rule {
     fun describe(): String {
         val time = if (mode == MODE_INTERVAL) {
             val win = if (activeStart == activeEnd) "全天" else "${hm(activeStart)}–${hm(activeEnd)}"
-            "每 $intervalMin 分鐘（$win）"
+            "累計亮屏 $intervalMin 分鐘（$win）"
         } else {
             "每日 " + times.sorted().joinToString(", ") { hm(it) } + "（${daysText()}）"
         }
@@ -169,6 +169,10 @@ object Store {
 
     fun isGlobalEnabled(c: Context) = prefs(c).getBoolean("global", true)
     fun setGlobalEnabled(c: Context, v: Boolean) = prefs(c).edit().putBoolean("global", v).apply()
+
+    /** 螢幕關閉超過幾分鐘就把使用時間歸零 */
+    fun idleResetMin(c: Context) = prefs(c).getInt("idle_reset_min", 10)
+    fun setIdleResetMin(c: Context, v: Int) = prefs(c).edit().putInt("idle_reset_min", v.coerceIn(1, 120)).apply()
 
     fun loadRules(c: Context): MutableList<Rule> {
         val s = prefs(c).getString("rules", null) ?: return defaultRules(c).also { saveRules(c, it) }
