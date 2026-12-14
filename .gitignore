@@ -4,3 +4,8 @@ local.properties
 .idea/
 *.iml
 captures/
+
+# 個人生圖草稿（不進 repo）
+art/*.jpeg
+art/*.jpg
+art/gemini-code-*.py

@@ -29,7 +29,7 @@
 - 通知列上有「提前結束」按鈕。
 
 **圖片庫**
-- 內建 26 張可愛的向量風插圖：12 種動物（貓、狗、兔、熊、貓熊、狐狸、企鵝、貓頭鷹、青蛙、倉鼠、小雞、鯨魚）、10 種小物件（書、鬧鐘、水壺、耳機、檯燈、太陽、星星、愛心、蘑菇、飯糰）、4 張月亮／茶／雲／盆栽，另外還有一組 40 格的呼吸引導動畫。
+- 內建 26 張可愛的向量風插圖：12 種動物（貓、狗、兔、熊、貓熊、狐狸、企鵝、貓頭鷹、青蛙、倉鼠、小雞、鯨魚）、10 種小物件（書、鬧鐘、水壺、耳機、檯燈、太陽、星星、愛心、蘑菇、飯糰）、4 張月亮／茶／雲／盆栽，另外還有一組 40 格的呼吸引導動畫，以及 3 張 9:16 全螢幕海報（見下方）。
 - 可以一次從相簿加入多張。加入時會依挑選順序命名，直接拿來做逐格動畫也不會亂序。
 - 每條規則可以指定要用哪些圖，不指定就用整個圖片庫。
 - 刪掉的範例圖不會自己跑回來。要找回來的話，按圖片庫的「還原範例圖」。
@@ -85,6 +85,22 @@ sdk.dir=C\:\\Users\\<你>\\AppData\\Local\\Android\\Sdk
 pip install cairocffi
 python art/draw_samples.py app/src/main/assets/samples art/svg
 ```
+
+## 全螢幕海報與 Prompt 產生器
+
+![海報範例](docs/posters.png)
+
+內建 3 張用 AI 產生的 9:16 海報（`poster_*.webp`）。建議搭配這些設定：範圍選「全螢幕」、縮放選「填滿（裁切）」、文字留空、背景不透明度調低。
+
+想自己大量生圖的話，可以用 `art/gatekeeper_prompts.py`。它會從角色、動作、畫風、場景、標語五組素材隨機組合出 prompt，每行一條，可以直接丟進 ComfyUI（MOSS-Image 等）或 Gemini 的批次生圖。
+
+```bash
+python art/gatekeeper_prompts.py -n 20 --no-text          # 無字版（推薦）
+python art/gatekeeper_prompts.py -n 20 -l zh              # 圖上帶繁中標語（zh / en / ja / mix）
+python art/gatekeeper_prompts.py -n 20 --seed 42 -o my.txt
+```
+
+推薦用無字版。App 會自己疊上文字和倒數計時，而且圖上的字不會跟著語系切換。prompt 裡已經加了 no logos、no brand names，避免模型畫出別人的商標或產品名。
 
 ## 程式結構
 

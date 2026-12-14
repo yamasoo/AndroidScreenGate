@@ -31,7 +31,7 @@ ScreenGate is an Android app that covers your screen, or just part of it, with i
 - A "Stop now" action in the notification.
 
 **Image library**
-- 26 cute vector-style illustrations are built in: 12 animals (cat, dog, rabbit, bear, panda, fox, penguin, owl, frog, hamster, chick, whale), 10 objects (book, alarm clock, water bottle, headphones, desk lamp, sun, star, heart, mushroom, rice ball), and 4 scenes (moon, tea, cloud, plant). There is also a 40-frame breathing-guide animation.
+- 26 cute vector-style illustrations are built in: 12 animals (cat, dog, rabbit, bear, panda, fox, penguin, owl, frog, hamster, chick, whale), 10 objects (book, alarm clock, water bottle, headphones, desk lamp, sun, star, heart, mushroom, rice ball), and 4 scenes (moon, tea, cloud, plant). There is also a 40-frame breathing-guide animation and three 9:16 full-screen posters (see below).
 - You can add many photos at once. Imported files are named in the order you picked them, so frame sequences stay in order.
 - Each rule can use selected images or the whole library.
 - Deleted samples stay deleted. Tap "Restore samples" in the library to bring them back.
@@ -87,6 +87,22 @@ The illustrations are drawn as vectors with Python and cairo. The SVG sources ar
 pip install cairocffi
 python art/draw_samples.py app/src/main/assets/samples art/svg
 ```
+
+## Full-screen posters and the prompt generator
+
+![Poster samples](docs/posters.png)
+
+Three AI-generated 9:16 posters (`poster_*.webp`) are built in. These settings work well with them: area **Full screen**, scaling **Fill (crop)**, an empty caption, and low background opacity.
+
+To generate your own in bulk, use `art/gatekeeper_prompts.py`. It builds random prompts from five pools (character, action, art style, setting and slogan) and writes one prompt per line, ready for batch generation in ComfyUI (MOSS-Image, etc.) or Gemini.
+
+```bash
+python art/gatekeeper_prompts.py -n 20 --no-text          # text-free (recommended)
+python art/gatekeeper_prompts.py -n 20 -l en              # slogan on the image (zh / en / ja / mix)
+python art/gatekeeper_prompts.py -n 20 --seed 42 -o my.txt
+```
+
+Text-free images are recommended, because the app draws its own caption and countdown and text baked into an image can't follow the UI language. Every prompt includes "no logos, no brand names" so the model doesn't paint other products' names or trademarks.
 
 ## Code layout
 
