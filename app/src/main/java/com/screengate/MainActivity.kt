@@ -120,7 +120,7 @@ class MainActivity : AppCompatActivity() {
             val nextText = when {
                 !global -> "總開關關閉中"
                 !r.enabled -> "未啟用"
-                r.mode == Rule.MODE_DAILY && next == null -> "沒有可排的時間"
+                next == null -> "沒有可排的時間"
                 r.mode == Rule.MODE_INTERVAL -> "使用時間 ${Usage.acc(this, r.id) / 60_000} / ${r.intervalMin} 分鐘"
                 else -> "下次：${fmt.format(Date(next))}"
             }
